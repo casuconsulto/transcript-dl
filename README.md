@@ -1,12 +1,44 @@
 # transcript-dl
 
-youtube transcript downloader. url or id in, transcript out.
+a small command-line tool that downloads a YouTube video's transcript
+(captions). give it a URL or a bare video id; it prints the transcript
+or writes it to a file.
 
-    .venv/bin/python transcript.py <url-or-id> [--format md|txt|srt|vtt|json] [--lang en] [-o file]
+## setup
 
-default format md with [m:ss] timestamps. falls back to any available
-caption track when the requested language is missing.
+requires Python 3 and one package:
 
-note: youtube blocks cloud-provider ips (ec2 gets RequestBlocked);
-this runs fine from the vm. no cookies, ever — cookie auth gets
-accounts banned per upstream docs.
+```
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+## use
+
+```
+.venv/bin/python transcript.py <url-or-id> [--format md|txt|srt|vtt|json] [--lang en] [-o file]
+```
+
+- `--format` defaults to `md`: a heading with the video URL, then one
+  `[m:ss] text` line per caption. `txt` is plain flowing text, `srt`
+  and `vtt` are subtitle files, `json` is the raw
+  start/duration/text list.
+- `--lang` defaults to `en`. if the requested language has no caption
+  track, it falls back to any available track.
+- `-o file` writes to a file instead of stdout.
+- accepted inputs: watch URLs, `youtu.be` links, shorts/live/embed
+  URLs, or the 11-character video id alone.
+
+## notes
+
+YouTube blocks requests from some cloud-provider IP ranges, so this
+may fail from a cloud server while working fine from a home connection
+or other VM. it never uses cookies — cookie authentication gets
+accounts banned, per the upstream library's docs.
+
+## structure
+
+```
+transcript.py      the whole tool
+requirements.txt   youtube-transcript-api
+```
